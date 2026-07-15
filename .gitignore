@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.obsidian/workspace*.json
+.obsidian/cache/
+build/*
+!build/.gitkeep
+*.pdf
+*.ppt
+*.pptx
+*.doc
+*.docx
+
