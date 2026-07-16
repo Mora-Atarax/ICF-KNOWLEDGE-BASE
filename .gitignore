@@ -6,6 +6,7 @@ venv/
 Thumbs.db
 .obsidian/workspace*.json
 .obsidian/cache/
+.local/
 build/*
 !build/.gitkeep
 *.pdf

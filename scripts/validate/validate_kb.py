@@ -141,6 +141,9 @@ def validate_repository(root: Path) -> list[Issue]:
     build_dir = root / "build"
     if build_dir.exists():
         for path in build_dir.rglob("*"):
+            relative = path.relative_to(build_dir)
+            if relative.parts and relative.parts[0] == "ingest":
+                continue
             if path.is_file() and path.name not in KNOWN_BUILD_FILES:
                 issues.append(Issue(path.relative_to(root).as_posix(), "unexpected-build-file", "unexpected file in generated build directory"))
 

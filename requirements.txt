@@ -1,2 +1,4 @@
-# Runtime and tests use only the Python standard library.
+# Knowledge-base validation and tests use only the Python standard library.
+# The single-document PDF ingestion adapter uses the pinned parser below.
+pypdf==6.10.0
 
