@@ -6,7 +6,7 @@ status: draft
 maturity: seed
 domains: [ICF]
 aliases: []
-related: ["[[激光等离子体相互作用导航]]"]
+related: []
 prerequisites: []
 source-citekeys: []
 source-locators: []
@@ -41,8 +41,4 @@ MinerU 和其他解析输出只属于 `build/ingest/<source-id>/` 中间材料�
 
 - [Topic-based knowledge organization](../../docs/knowledge-organization.md)
 - [Ingestion policy](../../docs/ingestion-policy.md)
-
-# Related map
-
-- [[激光等离子体相互作用导航]]
 

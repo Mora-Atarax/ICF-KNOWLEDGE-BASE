@@ -4,7 +4,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.kb import load_notes
 from scripts.validate.validate_kb import REQUIRED_DIRECTORIES, validate_repository
 
 
@@ -252,28 +251,8 @@ class ValidatorTests(unittest.TestCase):
             write_note(root, "Valid")
             self.assertEqual([], validate_repository(root))
 
-    def test_repository_examples_pass(self) -> None:
+    def test_repository_framework_passes(self) -> None:
         self.assertEqual([], validate_repository(ROOT))
-
-    def test_repository_example_chain_keeps_ids_and_new_paths(self) -> None:
-        notes, parse_errors = load_notes(ROOT)
-        self.assertEqual([], parse_errors)
-        paths_by_id = {str(note.metadata["id"]): note.relative_path for note in notes}
-        expected = {
-            "concept-ion-acoustic-wave": "content/10-knowledge/foundations/plasma-waves/离子声波.md",
-            "concept-beam-target-coupling-efficiency": "content/10-knowledge/laser-target-coupling/束靶耦合效率.md",
-            "equation-sbs-three-wave-matching": "content/10-knowledge/laser-plasma-interaction/sbs/SBS三波匹配条件.md",
-            "process-stimulated-brillouin-scattering": "content/10-knowledge/laser-plasma-interaction/sbs/受激布里渊散射.md",
-            "process-laser-plasma-interaction": "content/10-knowledge/laser-plasma-interaction/激光等离子体相互作用.md",
-            "diagnostic-backscatter-spectroscopy": "content/10-knowledge/diagnostics-and-data-analysis/背向散射光谱诊断.md",
-            "experiment-placeholder-sbs": "content/20-evidence/experiments/示例SBS实验.md",
-            "question-controls-of-sbs-reflectivity": "content/30-research/questions/SBS反射率的控制因素.md",
-            "idea-angle-resolved-scattering-energy-transfer": "content/30-research/ideas/利用角分辨散射约束能量转移.md",
-            "map-laser-plasma-interaction": "content/01-maps/激光等离子体相互作用导航.md",
-        }
-        for note_id, expected_path in expected.items():
-            self.assertEqual(expected_path, paths_by_id[note_id])
-
 
 if __name__ == "__main__":
     unittest.main()
