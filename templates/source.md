@@ -2,6 +2,7 @@
 id:
 title:
 type: source
+subtype:
 status: draft
 maturity: seed
 domains: []
@@ -17,19 +18,22 @@ last-reviewed:
 
 # Bibliographic information
 
-# Source type
+# Document scope
 
-# Document location
+# Relevant topics
 
-# Relevant sections
+# Relevant locations
 
-# Claims supported by this source
+| Location | Topic | Role in knowledge base | Human checked |
+|---|---|---|---|
 
-# Figures or equations of interest
+# Claims or representations used by the knowledge base
 
-# Symbol conventions
-
-# Limitations
+# Extraction limitations
 
 # Linked knowledge notes
+
+# Human review status
+
+<!-- For subtype: source-fragment, link back to the complete source note. Do not create fragments page-by-page or slide-by-slide. -->
 

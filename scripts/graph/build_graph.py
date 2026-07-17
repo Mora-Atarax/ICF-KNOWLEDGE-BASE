@@ -12,6 +12,7 @@ if __package__ in {None, ""}:
 from scripts.kb import (
     build_note_index,
     extract_wikilinks,
+    is_image_target,
     load_notes,
     metadata_links,
     resolve_link,
@@ -51,7 +52,8 @@ def build_graph(root: Path) -> dict[str, list[dict[str, str]]]:
             for target in metadata_links(note.metadata.get(field, [])):
                 relations.append((target, field))
         for target, _line in extract_wikilinks(note.body):
-            relations.append((target, "wikilink"))
+            if not is_image_target(target):
+                relations.append((target, "wikilink"))
 
         for target, relation in relations:
             resolved = resolve_link(target, index)

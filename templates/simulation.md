@@ -19,6 +19,8 @@ last-reviewed:
 
 # Physical model
 
+# Governing equations
+
 # Numerical method
 
 # Initial and boundary conditions
@@ -34,4 +36,11 @@ last-reviewed:
 # Limitations
 
 # Code location
+
+# Linked knowledge notes
+
+# Evidence map
+
+| Source | Location | Contribution | Form |
+|---|---|---|---|
 

@@ -14,6 +14,10 @@ from typing import Any, Iterable
 
 
 WIKILINK_RE = re.compile(r"\[\[([^\[\]]*?)\]\]")
+IMAGE_SUFFIXES = {
+    ".avif", ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".tif",
+    ".tiff", ".webp",
+}
 
 
 @dataclass
@@ -135,6 +139,12 @@ def normalize_link_target(raw: str) -> str:
     if target.lower().endswith(".md"):
         target = target[:-3]
     return target
+
+
+def is_image_target(target: str) -> bool:
+    """Return whether a wikilink target names a supported local image."""
+    clean = target.split("|", 1)[0].split("#", 1)[0].strip().replace("\\", "/")
+    return Path(clean).suffix.casefold() in IMAGE_SUFFIXES
 
 
 def extract_wikilinks(text: str) -> Iterable[tuple[str, int]]:

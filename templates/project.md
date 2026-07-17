@@ -21,6 +21,8 @@ last-reviewed:
 
 # Key questions
 
+# Canonical knowledge notes
+
 # Inputs and evidence
 
 # Work plan
@@ -30,4 +32,9 @@ last-reviewed:
 # Outputs
 
 # Risks and open issues
+
+# Source and location map
+
+| Source | Location | Project use | Human checked |
+|---|---|---|---|
 

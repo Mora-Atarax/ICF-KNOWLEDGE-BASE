@@ -19,17 +19,28 @@ last-reviewed:
 
 # Symbol definitions
 
+# Physical meaning
+
+# Physical representation
+
+# Related figures or diagrams
+
+<!-- Record the source note, original page/slide locator, and explanatory role beside every retained source figure. -->
+
 # Derivation or origin
 
 # Assumptions
 
-# Applicable regime
-
 # Equivalent forms
+
+# Applicable regime
 
 # Common mistakes
 
 # Implementation notes
 
-# Sources
+# Evidence map
+
+| Source | Location | Contribution | Form |
+|---|---|---|---|
 

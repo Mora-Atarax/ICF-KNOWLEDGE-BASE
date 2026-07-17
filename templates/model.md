@@ -17,15 +17,15 @@ last-reviewed:
 
 # Purpose
 
-# Physical assumptions
+# Physical picture
 
-# Inputs
+# Physical assumptions
 
 # Governing equations
 
-# Boundary or initial conditions
+# Inputs and outputs
 
-# Outputs
+# Boundary or initial conditions
 
 # Computation procedure
 
@@ -33,7 +33,12 @@ last-reviewed:
 
 # Failure conditions
 
+# Related figures or diagrams
+
 # Validation evidence
 
-# Sources
+# Evidence map
+
+| Source | Location | Contribution | Form |
+|---|---|---|---|
 

@@ -19,11 +19,13 @@ last-reviewed:
 
 # Entry points
 
-# Core concepts
+# Knowledge by physical topic
 
-# Processes and models
+# Canonical knowledge notes
 
 # Diagnostics and evidence
 
 # Research questions and ideas
+
+# Projects
 

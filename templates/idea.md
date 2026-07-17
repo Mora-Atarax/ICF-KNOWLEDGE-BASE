@@ -39,3 +39,8 @@ last-reviewed:
 
 # Next validation step
 
+# Evidence map
+
+| Source | Location | Contribution or conflict | Form |
+|---|---|---|---|
+

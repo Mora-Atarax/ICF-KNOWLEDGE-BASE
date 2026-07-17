@@ -17,15 +17,24 @@ last-reviewed:
 
 # Definition
 
-# Physical meaning
+# Mathematical definition
+
+# Physical interpretation
 
 # Symbols and units
 
+# Representative figures
+
+<!-- Embed figures here when they explain this concept. Record the source note, source locator, and the figure's role next to each image. -->
+
 # Relevant scales
 
-# Applicable conditions
+# Applicable regime
 
-# Related concepts
+# Related knowledge
 
-# Sources
+# Evidence map
+
+| Source | Location | Contribution | Form |
+|---|---|---|---|
 

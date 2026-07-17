@@ -37,5 +37,10 @@ last-reviewed:
 
 # Interpretation
 
-# Linked sources
+# Linked knowledge notes
+
+# Evidence map
+
+| Source | Location | Contribution | Form |
+|---|---|---|---|
 

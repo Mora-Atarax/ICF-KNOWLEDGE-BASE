@@ -17,7 +17,11 @@ last-reviewed:
 
 # Measurement objective
 
+# Physical picture
+
 # Working principle
+
+# Representative equations
 
 # Instrument components
 
@@ -27,13 +31,16 @@ last-reviewed:
 
 # Data processing
 
-# Resolution
-
-# Uncertainty
+# Resolution and uncertainty
 
 # Interferences
 
 # Applicable experiments
 
-# Sources
+# Related figures or diagrams
+
+# Evidence map
+
+| Source | Location | Contribution | Form |
+|---|---|---|---|
 

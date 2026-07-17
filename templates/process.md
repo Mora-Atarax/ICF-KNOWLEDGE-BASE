@@ -19,17 +19,24 @@ last-reviewed:
 
 # Participants
 
+# Representative equations
+
 # Energy or momentum transfer
 
-# Governing relations
+# Growth, saturation, or termination
 
-# Growth and saturation
-
-# Relevant parameter regime
+# Applicable regime
 
 # Experimental signatures
 
+# Related figures or diagrams
+
+<!-- Keep explanatory figures with the process note unless the figure requires independent maintenance or cross-topic reuse. -->
+
 # Related models
 
-# Sources
+# Evidence map
+
+| Source | Location | Contribution | Form |
+|---|---|---|---|
 

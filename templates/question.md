@@ -19,7 +19,7 @@ last-reviewed:
 
 # Why it matters
 
-# Known facts
+# Established facts
 
 # Unknowns
 
@@ -32,4 +32,9 @@ last-reviewed:
 # Possible experiments
 
 # Current status
+
+# Evidence map
+
+| Source | Location | Established contribution or unresolved difference | Form |
+|---|---|---|---|
 
