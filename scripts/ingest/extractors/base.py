@@ -1,4 +1,4 @@
-"""Interfaces shared by PDF extraction adapters."""
+"""Interfaces shared by document extraction adapters."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ class ExtractorCapabilities:
 
 @dataclass(frozen=True)
 class ExtractedPage:
-    """Text associated with one physical PDF page."""
+    """Candidate text associated with one source page."""
 
     page_number: int
     text: str
@@ -27,7 +27,7 @@ class ExtractedPage:
 
 @dataclass
 class ExtractionResult:
-    """Normalized result returned by every PDF extraction adapter."""
+    """Normalized result returned by every extraction adapter."""
 
     extractor: str
     extractor_version: str

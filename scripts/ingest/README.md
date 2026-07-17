@@ -1,53 +1,63 @@
-# Single-PDF ingestion
+# Single-document ingestion
 
-This workflow registers and extracts exactly one local PDF. It never scans a
-source directory and never copies the original document into the repository.
+The ingestion commands register and normalize exactly one external document. They never scan a source directory and never copy the original PDF, JSON, image, or other source material into the repository.
 
-## Parser detection for pilot 01
+## PDF input
 
-- Primary text parser: pypdf 6.10.0
-- Visual QA renderer: Poppler pdftoppm 26.05.0
-- Also detected: TeX Live pdftotext; it was used only as a comparison during
-  the pilot and is not part of the reproducible adapter.
-- Equation extraction: unsupported
-- Figure extraction: unsupported
-- Table extraction: unsupported
-
-Install the pinned Python dependency when it is not already available:
-
-    python -m pip install -r requirements.txt
-
-The Codex bundled runtime used for this pilot already contains the dependency.
-
-## First registration
+Use the existing PDF adapter for one local PDF:
 
     python scripts/ingest/ingest_pdf.py ^
-      --source-id pilot-01-slides ^
+      --source-id <source-id> ^
       --input "<PDF_ABSOLUTE_PATH>" ^
-      --citekey concept ^
-      --title "LPI讲座（上）" ^
-      --source-type presentation-slides ^
-      --language zh-CN ^
-      --logical-location "local source archive / ICF-KB-SOURCES"
+      --citekey <citekey> ^
+      --title "<verified or explicitly provisional title>" ^
+      --source-type <source-type> ^
+      --language <language> ^
+      --logical-location "<path-independent location>"
 
-PowerShell users can place the command on one line or replace the caret line
-continuations with backticks. If the default Python does not expose the pinned
-package, replace it with the configured bundled Python executable.
+The pypdf adapter provides page-mapped text. It does not claim verified equation, figure, or table extraction.
 
-The public record intentionally omits the absolute path. The machine-local path
-is written to ignored .local/source-paths.yaml.
+## MinerU JSON input
+
+Use the MinerU JSON adapter for one existing JSON document:
+
+    python scripts/ingest/ingest_json.py ^
+      --source-id kruer-1988 ^
+      --input "<JSON_ABSOLUTE_PATH>" ^
+      --citekey "William Kruer-1988" ^
+      --title "The Physics of Laser Plasma Reactions" ^
+      --source-type textbook ^
+      --language en ^
+      --logical-location "external source archive / ICF-KB-SOURCES/textbooks"
+
+The adapter requires a non-empty `pdf_info` list. It maps `page_idx + 1` to source page numbers and collects candidate span content from `para_blocks`, with `preproc_blocks` only as a fallback.
+
+MinerU formulas, tables, images, charts, paragraph order, and spatial relationships remain unverified. The adapter reports their presence but declares equation, figure, and table capabilities false. It does not follow or copy `image_path` references.
+
+## Records and outputs
+
+Public, path-independent metadata is written to:
+
+    source-index/records/<source-id>.yaml
+
+The absolute machine-local path is written only to ignored:
+
+    .local/source-paths.yaml
+
+Regenerable output is confined to ignored:
+
+    build/ingest/<source-id>/
+    ├─ document.md
+    ├─ document.json
+    ├─ metadata.json
+    ├─ extraction-log.txt
+    ├─ figures/
+    └─ tables/
+
+`document.json` is a normalized page/text representation, not a copy of the input JSON. Empty `figures/` and `tables/` directories mean that no asset was promoted; they do not mean that the source contains no figures or tables.
+
+No scientific knowledge note is created by an upload test. Selected content may enter `content/` only after comparison with the rendered original page and human review.
 
 ## Reprocessing
 
-Reprocessing requires an explicit flag. The command verifies that the current
-PDF hash matches the registered hash before regenerating output:
-
-    python scripts/ingest/ingest_pdf.py ^
-      --source-id pilot-01-slides ^
-      --input "<PDF_ABSOLUTE_PATH>" ^
-      --reprocess
-
-All regenerable files are confined to build/ingest/<SOURCE_ID>/. Empty figures/
-and tables/ directories indicate unsupported extraction rather than a claim
-that the document contains none. The extraction log always marks equations for
-human review.
+Reprocessing requires `--reprocess`. The command first confirms that the input SHA-256 matches the existing public record, then regenerates only ignored output. A different file cannot silently replace an existing source ID.

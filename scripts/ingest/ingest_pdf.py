@@ -41,14 +41,14 @@ def _document_markdown(
     lines = [
         f"# Extracted document: {source_id}",
         "",
-        "> Regenerable text extraction. Physical PDF page numbers are authoritative.",
-        "> Equation, figure, and table recovery are not supported by this extractor.",
+        "> Regenerable candidate text extraction. Page numbers follow the adapter source-page mapping.",
+        "> Verify selected text, equations, figures, and tables against the rendered source page.",
         "",
     ]
     for page in result.pages:
         lines.extend(
             [
-                f"## PDF p. {page.page_number}",
+                f"## Source p. {page.page_number}",
                 "",
                 f"<!-- source-locator: p. {page.page_number} -->",
                 "",

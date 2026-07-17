@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,11 +11,13 @@ from scripts.ingest.extractors import (
     ExtractedPage,
     ExtractionResult,
     ExtractorCapabilities,
+    MineruJsonExtractor,
 )
+from scripts.ingest.ingest_json import run as run_json
 from scripts.ingest.ingest_pdf import (
     _write_build_outputs,
     build_output_directory,
-    run,
+    run as run_pdf,
 )
 from scripts.ingest.source_registry import (
     DuplicateSourceError,
@@ -25,18 +28,10 @@ from scripts.ingest.source_registry import (
     register_source,
     render_source_record,
 )
-from scripts.kb import parse_front_matter
 from scripts.validate.validate_kb import validate_repository
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CANDIDATE_PATHS = (
-    "content/10-concepts/德拜长度与静电屏蔽.md",
-    "content/20-equations/电子等离子体振荡频率.md",
-    "content/10-concepts/ICF等离子体参数范围（讲座报告值）.md",
-    "content/70-research/questions/LPI改变能量沉积模式的条件.md",
-)
-
 
 def sample_record(**overrides: object) -> dict[str, object]:
     record: dict[str, object] = {
@@ -66,6 +61,74 @@ def sample_record(**overrides: object) -> dict[str, object]:
     return record
 
 
+def write_mineru_fixture(path: Path) -> None:
+    document = {
+        "pdf_info": [
+            {
+                "page_idx": 0,
+                "para_blocks": [
+                    {
+                        "type": "title",
+                        "lines": [
+                            {
+                                "spans": [
+                                    {"type": "text", "content": "Fixture title"}
+                                ]
+                            }
+                        ],
+                    },
+                    {
+                        "type": "text",
+                        "lines": [
+                            {
+                                "spans": [
+                                    {"type": "text", "content": "Body text"},
+                                    {
+                                        "type": "inline_equation",
+                                        "content": "x+y",
+                                    },
+                                ]
+                            }
+                        ],
+                    },
+                ],
+            },
+            {
+                "page_idx": 1,
+                "para_blocks": [
+                    {
+                        "type": "image",
+                        "blocks": [
+                            {
+                                "type": "image_caption",
+                                "lines": [
+                                    {
+                                        "spans": [
+                                            {
+                                                "type": "text",
+                                                "content": "Figure caption",
+                                            }
+                                        ]
+                                    }
+                                ],
+                            }
+                        ],
+                        "image_path": "images/example.png",
+                    }
+                ],
+            },
+        ],
+        "_backend": "hybrid",
+        "_effort": "medium",
+        "_ocr_enable": True,
+        "_version_name": "3.4.0",
+    }
+    path.write_text(
+        json.dumps(document, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+
 class SourceRegistryTests(unittest.TestCase):
     def test_source_record_round_trip(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -83,7 +146,7 @@ class SourceRegistryTests(unittest.TestCase):
     def test_sha256_calculation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "source.pdf"
-            content = b"single-pdf-pilot"
+            content = b"single-document-pilot"
             path.write_bytes(content)
             self.assertEqual(
                 hashlib.sha256(content).hexdigest(),
@@ -110,10 +173,10 @@ class SourceRegistryTests(unittest.TestCase):
 
 
 class IngestCommandTests(unittest.TestCase):
-    def test_missing_input_returns_nonzero(self) -> None:
+    def test_missing_pdf_input_returns_nonzero(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            result = run(
+            result = run_pdf(
                 [
                     "--source-id",
                     "missing-source",
@@ -183,47 +246,137 @@ class IngestCommandTests(unittest.TestCase):
             self.assertEqual([], validate_repository(root))
 
 
-class PilotRepositoryTests(unittest.TestCase):
-    def test_public_record_has_no_absolute_path(self) -> None:
+class MineruJsonTests(unittest.TestCase):
+    def test_extractor_normalizes_pages_and_marks_candidates(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            write_mineru_fixture(path)
+
+            result = MineruJsonExtractor().extract(path)
+
+            self.assertEqual("mineru-json", result.extractor)
+            self.assertEqual("3.4.0", result.extractor_version)
+            self.assertEqual(2, len(result.pages))
+            self.assertEqual(
+                "Fixture title\nBody text\nx+y",
+                result.pages[0].text,
+            )
+            self.assertEqual("Figure caption", result.pages[1].text)
+            self.assertFalse(result.capabilities.equations)
+            self.assertFalse(result.capabilities.figures)
+            self.assertFalse(result.capabilities.tables)
+            self.assertGreaterEqual(len(result.warnings), 2)
+
+    def test_json_command_registers_without_copying_source(self) -> None:
+        with tempfile.TemporaryDirectory() as source_directory:
+            with tempfile.TemporaryDirectory() as repository_directory:
+                source = Path(source_directory) / "fixture.json"
+                root = Path(repository_directory)
+                write_mineru_fixture(source)
+
+                result = run_json(
+                    [
+                        "--source-id",
+                        "fixture-mineru",
+                        "--input",
+                        str(source),
+                        "--citekey",
+                        "Fixture",
+                        "--title",
+                        "Fixture MinerU extraction",
+                        "--source-type",
+                        "textbook",
+                    ],
+                    root=root,
+                )
+
+                self.assertEqual(0, result)
+                record_path = (
+                    root
+                    / "source-index"
+                    / "records"
+                    / "fixture-mineru.yaml"
+                )
+                record = load_source_record(record_path)
+                self.assertEqual("mineru-json", record["extractor"])
+                self.assertEqual("3.4.0", record["extractor_version"])
+                self.assertEqual(2, record["page_count"])
+                self.assertEqual("mineru-json", record["input_format"])
+                self.assertNotIn(str(source), record_path.read_text(encoding="utf-8"))
+                self.assertTrue(
+                    (
+                        root
+                        / "build"
+                        / "ingest"
+                        / "fixture-mineru"
+                        / "document.md"
+                    ).is_file()
+                )
+                self.assertFalse((root / source.name).exists())
+
+    def test_invalid_json_returns_nonzero(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "invalid.json"
+            source.write_text("{", encoding="utf-8")
+            result = run_json(
+                [
+                    "--source-id",
+                    "invalid-json",
+                    "--input",
+                    str(source),
+                ],
+                root=root,
+            )
+            self.assertNotEqual(0, result)
+
+
+class KruerRepositoryTests(unittest.TestCase):
+    def test_public_record_has_expected_upload_metadata(self) -> None:
         path = (
             ROOT
             / "source-index"
             / "records"
-            / "pilot-01-slides.yaml"
+            / "kruer-1988.yaml"
         )
         record = load_source_record(path)
         rendered = render_source_record(record)
+        self.assertEqual(
+            "William Kruer-1988", record["citekey"]
+        )
+        self.assertEqual(
+            ["William Kruer"], record["authors"]
+        )
+        self.assertEqual(1988, record["year"])
+        self.assertEqual(
+            "Kruer-1988-The Physics of laser plasma reactions.json",
+            record["original_filename"],
+        )
+        self.assertEqual(
+            "user-confirmed-no-copyright-shareable",
+            record["copyright_status"],
+        )
+        self.assertEqual(
+            "complete-textbook-user-confirmed",
+            record["completeness"],
+        )
+        self.assertEqual("mineru-json", record["extractor"])
+        self.assertEqual("3.4.0", record["extractor_version"])
+        self.assertEqual(192, record["page_count"])
         self.assertNotIn(str(ROOT), rendered)
         self.assertNotIn(":\\", rendered)
 
-    def test_candidate_notes_remain_draft(self) -> None:
-        for relative in CANDIDATE_PATHS:
-            note = parse_front_matter(ROOT / relative, ROOT)
-            self.assertEqual("draft", note.metadata["status"])
-            self.assertEqual("seed", note.metadata["maturity"])
-            self.assertEqual(
-                "codex-assisted",
-                note.metadata["generated-by"],
-            )
-            self.assertEqual(
-                ["concept"], note.metadata["source-citekeys"]
-            )
-            self.assertTrue(note.metadata["source-locators"])
 
-    def test_new_internal_links_are_valid(self) -> None:
+    def test_internal_links_are_valid(self) -> None:
         issues = validate_repository(ROOT)
         broken = [issue for issue in issues if issue.code == "broken-link"]
         self.assertEqual([], broken)
 
-    def test_graph_includes_pilot_notes(self) -> None:
+    def test_upload_does_not_create_scientific_notes(self) -> None:
         graph = build_graph(ROOT)
         node_ids = {node["id"] for node in graph["nodes"]}
-        self.assertIn("source-pilot-01-slides", node_ids)
-        self.assertIn(
-            "concept-debye-length-screening", node_ids
-        )
-        self.assertIn(
-            "equation-electron-plasma-frequency", node_ids
+        self.assertFalse(
+            any("kruer" in node_id.casefold() for node_id in node_ids)
         )
 
 

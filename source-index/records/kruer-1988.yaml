@@ -1,0 +1,27 @@
+source_id: "kruer-1988"
+citekey: "William Kruer-1988"
+title: "The Physics of Laser Plasma Reactions"
+source_type: "textbook"
+authors: ["William Kruer"]
+year: 1988
+journal: unknown
+doi: unknown
+edition: unknown
+publisher: unknown
+isbn: unknown
+language: "en"
+original_filename: "Kruer-1988-The Physics of laser plasma reactions.json"
+sha256: "d584aaf0732a973b94aaf12dc95744e79c9fa0c52178506a012c5311aad58a3d"
+size_bytes: 7796195
+page_count: 192
+copyright_status: "user-confirmed-no-copyright-shareable"
+ingest_status: "pilot"
+extractor: "mineru-json"
+extractor_version: "3.4.0"
+registered: "2026-07-17"
+last_processed: "2026-07-17"
+recommended_source_directory_id: "kruer-1988"
+logical_location: "external source archive / ICF-KB-SOURCES/textbooks"
+input_format: "mineru-json"
+completeness: "complete-textbook-user-confirmed"
+metadata_provenance: "user-confirmed"
