@@ -1,51 +1,64 @@
-# Topic-based knowledge organization
+# 文件夹粗分类 + MOC 精细聚合
 
-## Core rule
+## 核心规则
 
-`content/10-knowledge/` uses physical topics as directories. YAML `type` records the primary function of each note. Validators and graph tools must not infer type from a directory name.
+知识库根目录以宽泛、长期稳定的物理领域进行粗分类；具体主题、阅读路径和跨模块关系由 MOC（Map of Content）聚合。目录不能替代语义索引，MOC 也不能创建为文件夹。
 
-A canonical knowledge note may combine equations, figures, physical interpretation, derivation, applicability, experimental signatures, and source discussion. Separate notes are justified by independent maintenance, citation, verification, or reuse—not by presentation form alone.
+正式知识模块为：
 
-## Canonical notes and multiple sources
+- `00_导航与索引/`
+- `10_基础等离子体/`
+- `20_激光-等离子体相互作用/`
+- `30_内爆与流体力学/`
+- `40_ICF方案与驱动器/`
+- `50_诊断与测量/`
+- `60_数值模拟与代码/`
 
-One physical knowledge object should have one primary note. Textbooks, slide decks, papers, reports, experiments, and simulations may contribute complementary representations to the same note.
+`90_模板库/` 只承担模板分类职责，不存放实际知识内容。`content/90-inbox/` 保留为兼容现有 Obsidian 设置的临时入口，不是正式知识模块。
 
-Use an Evidence map:
+## MOC
 
-| Source | Location | Contribution | Form |
-|---|---|---|---|
-| `[[source note]]` | verified locator or explicit TODO | definition, derivation, figure, application, or validation | text, equation, diagram, or data |
+每个一级模块和重要二级模块使用一篇 Markdown MOC。MOC 至少包含：
 
-Do not silently resolve differences between sources. Record the difference in the knowledge note and create a `question` note when investigation is required.
+```yaml
+---
+type: moc
+status: active
+---
+```
 
-## Source locators
+可按需增加 `domain`。MOC 只链接已经存在的正式文件；尚未创建的主题放入“待补充”普通任务列表，不能批量制造空 wiki link 或空知识笔记。
 
-Each locator uses `<citekey>: <location>`, and the citekey must occur in `source-citekeys`. Draft notes may use a pending marker after a real citekey, such as `ExampleKey: TODO: confirm exact page`. Reviewed and validated notes may not contain pending locators.
+总入口为 `00_导航与索引/00_MOC_ICF知识库总地图.md`。新增或调整正式笔记后，应更新所有相关 MOC。
 
-Only locations actually used by the knowledge base require precise checking. There is no requirement to create or validate a note for every page or slide.
+## 规范知识笔记与多 MOC 聚合
 
-## Source notes and fragments
+一个知识对象只保留一个主要存储位置和一篇规范笔记。跨主题内容通过多个 MOC 引用同一文件，不复制正文。公式、图像、推导、物理解释、适用条件、实验表现和来源讨论可以共存于同一知识单元；只有需要独立维护、引用、验证或复用时才拆分。
 
-A source document normally has one complete `type: source` note with an optional subtype:
+YAML `type` 表示笔记的主要功能，工具不能从目录名推断 type。普通科学笔记继续使用完整元数据、稳定 `id` 和 `status: draft` 起始状态。MOC 与公共索引使用轻量导航元数据。
 
-- `textbook`
-- `journal-article`
-- `slide-deck`
-- `report`
-- `source-fragment`
+## 命名与链接
 
-Complete source notes document bibliographic information, document scope, relevant topics and locations, claims or representations actually used, extraction limits, linked knowledge notes, and human review status. They are not general full-document summaries.
+数字编号只用于顶层目录、二级分类、MOC 和公共索引。普通知识笔记使用稳定主题名称，不添加目录编号、版本号或“临时”“最终版”等词。
 
-A source fragment is optional. Create one only when an important page or slide contains semantic relationships that automated extraction cannot preserve. Every fragment must link to a complete source note. Do not generate fragments page-by-page or slide-by-slide.
+优先使用 `[[笔记名称]]`。只有存在同名文件或需要消除歧义时才使用完整路径。目录排序编号变化不应迫使大量普通笔记改名。
 
-## Figures and diagrams
+## 材料与工具边界
 
-Figures that explain an equation, model, process, or concept belong in the canonical knowledge note. A figure does not become a separate knowledge object merely because its asset path differs from the note path.
+- 正式知识：根目录的 `00_` 至 `60_` 知识模块。
+- 临时入口：`content/90-inbox/`。
+- 来源索引：`source-index/`。
+- 原始材料：仓库外受控位置。
+- 解析结果：`build/ingest/<source-id>/`。
+- 图片与附件：`assets/`。
+- 代码与测试：`scripts/`、`tests/`。
+- 现有 Obsidian 模板基础设施：`templates/`。
+- 项目文档：`docs/`。
 
-Use:
+不得将原始材料、完整解析结果、附件、正式知识笔记、代码和模板混放。
 
-- `assets/figures/sources/<source-id>/` for selected source figures retained long term.
-- `assets/diagrams/<topic>/` for original or redrawn diagrams.
+## 来源定位
 
-Near each embedded figure, record the source note, original page or slide locator, and the figure's role in the current note. Do not copy every figure from a source. Unselected extracted images remain under `build/ingest/` and are not committed.
+每个 locator 使用 `<citekey>: <location>`，citekey 必须存在于 `source-citekeys`。草稿可以在真实 citekey 后使用明确待办标记；`reviewed` 和 `validated` 不允许待确认 locator。
 
+只核查知识库实际使用的位置。不要求逐页或逐 slide 创建、验证或迁移笔记。

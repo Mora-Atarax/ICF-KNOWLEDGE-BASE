@@ -2,7 +2,7 @@
 
 ## Status of extraction output
 
-MinerU output is an intermediate candidate transcription, not formal knowledge and not a verified representation of a source. Complete extracted Markdown must never be moved directly into `content/`.
+MinerU output is an intermediate candidate transcription, not formal knowledge and not a verified representation of a source. Complete extracted Markdown must never be moved directly into a formal knowledge module.
 
 The controlled workflow is:
 
@@ -12,7 +12,8 @@ original PDF/PPTX outside the repository
 → rendered page or slide images
 → select only content needed by the knowledge base
 → compare selections with the original rendered page or slide
-→ create or update a canonical knowledge note
+→ create or update one canonical knowledge note in the appropriate module
+→ update the relevant MOC files
 ```
 
 Only selected locations require human checking. Do not claim page-by-page review of unused material.
@@ -45,14 +46,15 @@ These files are ignored build artifacts and must not be committed. Unselected pa
 
 ## Promotion into the knowledge base
 
-Before selected content enters `content/`:
+Before selected content enters a formal knowledge module:
 
 - identify or create the one complete source note for the document;
 - confirm the citekey and locator;
 - compare the selected content with the rendered original;
-- update the relevant canonical topic note instead of creating a source-specific duplicate;
+- update the canonical topic note instead of creating a source-specific duplicate;
+- place the note in one primary physical-domain directory;
+- add it to every relevant MOC without copying the file;
 - record extraction limitations and unresolved uncertainty;
 - place only deliberately retained images in `assets/`, with source, locator, and role recorded near the embed.
 
 Original PDF/PPTX files remain outside the repository. `source-index/` stores only their text metadata and controlled-location records.
-

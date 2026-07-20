@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from scripts.graph.build_graph import build_graph
-from tests.test_validate import write_note
+from tests.test_validate import initialize_structure, write_note
 
 
 class GraphTests(unittest.TestCase):
@@ -26,10 +26,32 @@ class GraphTests(unittest.TestCase):
             self.assertTrue((root / "build" / "orphan-notes.md").exists())
             self.assertTrue((root / "build" / "broken-links.md").exists())
 
+    def test_navigation_nodes_use_path_fallback_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            initialize_structure(root)
+            first = root / "00_导航与索引" / "00_MOC_总地图.md"
+            second = root / "10_基础等离子体" / "10_MOC_基础.md"
+            first.write_text(
+                "---\ntype: moc\nstatus: active\n---\n\n# 总地图\n\n[[10_MOC_基础]]\n",
+                encoding="utf-8",
+            )
+            second.write_text(
+                "---\ntype: moc\nstatus: active\n---\n\n# 基础\n",
+                encoding="utf-8",
+            )
+
+            graph = build_graph(root)
+            node_ids = {node["id"] for node in graph["nodes"]}
+
+            self.assertIn("path:00_导航与索引/00_MOC_总地图", node_ids)
+            self.assertIn("path:10_基础等离子体/10_MOC_基础", node_ids)
+            self.assertEqual(1, len(graph["edges"]))
+
     def test_node_type_comes_from_yaml_not_topic_path(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            topic = "content/10-knowledge/laser-plasma-interaction/sbs"
+            topic = "20_激光-等离子体相互作用/22_参量不稳定性"
             write_note(root, "Concept node", directory=topic, type="concept")
             write_note(root, "Equation node", directory=topic, type="equation")
 
@@ -38,7 +60,7 @@ class GraphTests(unittest.TestCase):
 
             self.assertEqual("concept", nodes["concept-node"]["type"])
             self.assertEqual("equation", nodes["equation-node"]["type"])
-            self.assertIn("/sbs/", nodes["equation-node"]["path"])
+            self.assertIn("/22_参量不稳定性/", nodes["equation-node"]["path"])
 
     def test_embedded_image_is_not_a_graph_edge(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

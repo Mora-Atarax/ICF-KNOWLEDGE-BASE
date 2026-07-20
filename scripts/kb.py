@@ -18,6 +18,16 @@ IMAGE_SUFFIXES = {
     ".avif", ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".tif",
     ".tiff", ".webp",
 }
+KNOWLEDGE_ROOTS = (
+    "00_导航与索引",
+    "10_基础等离子体",
+    "20_激光-等离子体相互作用",
+    "30_内爆与流体力学",
+    "40_ICF方案与驱动器",
+    "50_诊断与测量",
+    "60_数值模拟与代码",
+    "content",
+)
 
 
 @dataclass
@@ -117,10 +127,12 @@ def parse_front_matter(path: Path, root: Path) -> Note:
 
 
 def discover_markdown(root: Path) -> list[Path]:
-    content = root / "content"
-    if not content.exists():
-        return []
-    return sorted(content.rglob("*.md"), key=lambda path: path.as_posix().casefold())
+    paths: set[Path] = set()
+    for directory in KNOWLEDGE_ROOTS:
+        note_root = root / directory
+        if note_root.exists():
+            paths.update(note_root.rglob("*.md"))
+    return sorted(paths, key=lambda path: path.as_posix().casefold())
 
 
 def load_notes(root: Path) -> tuple[list[Note], list[tuple[Path, str]]]:

@@ -26,8 +26,10 @@ from scripts.kb import (
 ALLOWED_TYPES = {
     "concept", "process", "equation", "model", "diagnostic", "source",
     "experiment", "simulation", "question", "idea", "bridge", "project", "map",
+    "moc", "index",
 }
-ALLOWED_STATUSES = {"draft", "reviewed", "validated", "deprecated"}
+ALLOWED_STATUSES = {"active", "draft", "reviewed", "validated", "deprecated"}
+NAVIGATION_TYPES = {"moc", "index"}
 ALLOWED_MATURITIES = {"seed", "developing", "stable"}
 ALLOWED_GENERATORS = {"human", "codex-assisted", "imported"}
 ALLOWED_SOURCE_SUBTYPES = {
@@ -50,31 +52,35 @@ FORBIDDEN_VALIDATED_MARKERS = ("TODO", "UNCERTAIN", "HYPOTHESIS", "NEEDS HUMAN R
 PENDING_LOCATOR_MARKERS = ("TODO", "UNCERTAIN", "NEEDS HUMAN REVIEW")
 BINARY_SOURCE_SUFFIXES = {".pdf", ".ppt", ".pptx", ".doc", ".docx"}
 REQUIRED_DIRECTORIES = {
-    "content/00-system",
-    "content/01-maps",
-    "content/10-knowledge/foundations/plasma-parameters",
-    "content/10-knowledge/foundations/plasma-waves",
-    "content/10-knowledge/laser-plasma-interaction/sbs",
-    "content/10-knowledge/laser-plasma-interaction/srs",
-    "content/10-knowledge/laser-plasma-interaction/cbet",
-    "content/10-knowledge/laser-plasma-interaction/absorption",
-    "content/10-knowledge/laser-target-coupling",
-    "content/10-knowledge/hydrodynamics-and-implosion",
-    "content/10-knowledge/diagnostics-and-data-analysis",
-    "content/20-evidence/sources/textbooks",
-    "content/20-evidence/sources/papers",
-    "content/20-evidence/sources/slides",
-    "content/20-evidence/sources/reports",
-    "content/20-evidence/experiments",
-    "content/20-evidence/simulations",
-    "content/30-research/questions",
-    "content/30-research/ideas",
-    "content/30-research/bridges",
-    "content/40-projects",
+    "00_导航与索引",
+    "10_基础等离子体",
+    "20_激光-等离子体相互作用",
+    "20_激光-等离子体相互作用/21_激光传播与吸收",
+    "20_激光-等离子体相互作用/22_参量不稳定性",
+    "20_激光-等离子体相互作用/23_非线性效应",
+    "20_激光-等离子体相互作用/24_有质动力与粒子加速",
+    "30_内爆与流体力学",
+    "30_内爆与流体力学/31_火箭模型与烧蚀压",
+    "30_内爆与流体力学/32_冲击波与等熵压缩",
+    "30_内爆与流体力学/33_流体不稳定性",
+    "30_内爆与流体力学/34_热斑形成与点火",
+    "40_ICF方案与驱动器",
+    "40_ICF方案与驱动器/41_直接驱动",
+    "40_ICF方案与驱动器/42_间接驱动与黑腔物理",
+    "40_ICF方案与驱动器/43_其他驱动",
+    "50_诊断与测量",
+    "60_数值模拟与代码",
+    "90_模板库",
     "content/90-inbox",
-    "content/99-archive",
 }
 OLD_NOTE_DIRECTORIES = {
+    "content/00-system",
+    "content/01-maps",
+    "content/10-knowledge",
+    "content/20-evidence",
+    "content/30-research",
+    "content/40-projects",
+    "content/99-archive",
     "content/10-concepts",
     "content/20-equations",
     "content/30-models",
@@ -197,10 +203,16 @@ def validate_repository(root: Path) -> list[Issue]:
                 issues.append(Issue(path, "legacy-note-directory", "formal note remains in a retired type-based directory", 1))
                 break
 
-        missing = sorted(REQUIRED_FIELDS - metadata.keys())
+        note_type = str(metadata.get("type", ""))
+        status = str(metadata.get("status", ""))
+        is_navigation = note_type in NAVIGATION_TYPES
+        required_fields = {"type", "status"} if is_navigation else REQUIRED_FIELDS
+        required_nonempty = {"type", "status"} if is_navigation else NONEMPTY_FIELDS
+
+        missing = sorted(required_fields - metadata.keys())
         for field in missing:
             issues.append(Issue(path, "missing-field", f"required field '{field}' is absent", 2))
-        for field in sorted(NONEMPTY_FIELDS & metadata.keys()):
+        for field in sorted(required_nonempty & metadata.keys()):
             if _is_empty(metadata[field]):
                 issues.append(Issue(path, "empty-field", f"required field '{field}' is empty", note.key_lines[field]))
         for field in sorted(LIST_FIELDS & metadata.keys()):
@@ -230,6 +242,10 @@ def validate_repository(root: Path) -> list[Issue]:
             issues.append(Issue(path, "invalid-type", f"unsupported type '{note_type}'", note.key_lines.get("type")))
         if status and status not in ALLOWED_STATUSES:
             issues.append(Issue(path, "invalid-status", f"unsupported status '{status}'", note.key_lines.get("status")))
+        elif status == "active" and note_type not in NAVIGATION_TYPES:
+            issues.append(Issue(path, "invalid-status", "active status is reserved for MOC and index files", note.key_lines.get("status")))
+        if note_type == "moc" and status != "active":
+            issues.append(Issue(path, "invalid-moc-status", "MOC files must use status: active", note.key_lines.get("status")))
         if maturity and maturity not in ALLOWED_MATURITIES:
             issues.append(Issue(path, "invalid-maturity", f"unsupported maturity '{maturity}'", note.key_lines.get("maturity")))
         if generator and generator not in ALLOWED_GENERATORS:

@@ -10,6 +10,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.kb import (
+    Note,
     build_note_index,
     extract_wikilinks,
     is_image_target,
@@ -20,6 +21,17 @@ from scripts.kb import (
 
 
 RELATION_FIELDS = ("related", "prerequisites", "measures", "describes", "implemented-in", "used-in")
+
+
+def graph_note_id(note: Note) -> str:
+    note_id = str(note.metadata.get("id", "")).strip()
+    if note_id:
+        return note_id
+    return f"path:{Path(note.relative_path).with_suffix('').as_posix()}"
+
+
+def graph_note_title(note: Note) -> str:
+    return str(note.metadata.get("title", "")).strip() or note.path.stem
 
 
 def build_graph(root: Path) -> dict[str, list[dict[str, str]]]:
@@ -36,17 +48,17 @@ def build_graph(root: Path) -> dict[str, list[dict[str, str]]]:
     edge_keys: set[tuple[str, str, str]] = set()
 
     for note in notes:
-        note_id = str(note.metadata.get("id", ""))
+        note_id = graph_note_id(note)
         nodes.append({
             "id": note_id,
-            "title": str(note.metadata.get("title", "")),
+            "title": graph_note_title(note),
             "type": str(note.metadata.get("type", "")),
             "status": str(note.metadata.get("status", "")),
             "path": note.relative_path,
         })
 
     for note in notes:
-        source_id = str(note.metadata.get("id", ""))
+        source_id = graph_note_id(note)
         relations: list[tuple[str, str]] = []
         for field in RELATION_FIELDS:
             for target in metadata_links(note.metadata.get(field, [])):
@@ -60,7 +72,7 @@ def build_graph(root: Path) -> dict[str, list[dict[str, str]]]:
             if resolved is None:
                 broken.append((note.relative_path, target, relation))
                 continue
-            target_id = str(resolved.metadata.get("id", ""))
+            target_id = graph_note_id(resolved)
             key = (source_id, target_id, relation)
             if key not in edge_keys:
                 edge_keys.add(key)

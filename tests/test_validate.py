@@ -8,7 +8,7 @@ from scripts.validate.validate_kb import REQUIRED_DIRECTORIES, validate_reposito
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_NOTE_DIRECTORY = "content/10-knowledge/foundations/plasma-waves"
+DEFAULT_NOTE_DIRECTORY = "10_基础等离子体"
 
 
 def initialize_structure(root: Path) -> None:
@@ -115,7 +115,7 @@ class ValidatorTests(unittest.TestCase):
     def test_topic_directory_accepts_multiple_types(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            topic = "content/10-knowledge/laser-plasma-interaction/sbs"
+            topic = "20_激光-等离子体相互作用/22_参量不稳定性"
             write_note(root, "SBS concept", directory=topic, type="concept")
             write_note(root, "SBS equation", directory=topic, type="equation")
             self.assertEqual([], validate_repository(root))
@@ -207,7 +207,7 @@ class ValidatorTests(unittest.TestCase):
             write_note(
                 root,
                 "Orphan fragment",
-                directory="content/20-evidence/sources/slides",
+                directory="content/90-inbox",
                 type="source",
                 extra_fields={"subtype": "source-fragment"},
             )
@@ -219,14 +219,14 @@ class ValidatorTests(unittest.TestCase):
             write_note(
                 root,
                 "Complete source",
-                directory="content/20-evidence/sources/slides",
+                directory="content/90-inbox",
                 type="source",
                 extra_fields={"subtype": "slide-deck"},
             )
             write_note(
                 root,
                 "Checked fragment",
-                directory="content/20-evidence/sources/slides",
+                directory="content/90-inbox",
                 type="source",
                 extra_fields={"subtype": "source-fragment"},
                 related='["[[Complete source]]"]',
@@ -244,6 +244,17 @@ class ValidatorTests(unittest.TestCase):
             root = Path(directory)
             (root / "content").mkdir()
             self.assertIn("missing-directory", issue_codes(root))
+
+    def test_minimal_moc_frontmatter_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            initialize_structure(root)
+            moc = root / "10_基础等离子体" / "10_MOC_基础等离子体.md"
+            moc.write_text(
+                "---\ntype: moc\ndomain: plasma-physics\nstatus: active\n---\n\n# MOC\n",
+                encoding="utf-8",
+            )
+            self.assertEqual([], validate_repository(root))
 
     def test_minimal_valid_fixture_passes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
